@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@types/audioworklet':
+        specifier: 0.0.88
+        version: 0.0.88
       vue:
         specifier: ^3.5.22
         version: 3.5.22(typescript@5.9.3)
@@ -720,6 +723,9 @@ packages:
 
   '@tybys/wasm-util@0.10.1':
     resolution: {integrity: sha512-9tTaPJLSiejZKx+Bmog4uSubteqTvFrVrURwkmHixBo0G4seD0zUxp98E1DzUBJxLQ3NPwXrGKDiVjwx/DpPsg==}
+
+  '@types/audioworklet@0.0.88':
+    resolution: {integrity: sha512-3pLwT6hozLME0mklgnJ+V4Il30UIotOV2PdqZflULmj0Z/1YGvV9TwcUVEJBqI4s1rKjLsasSNNyws00BB1Jog==}
 
   '@types/estree@1.0.8':
     resolution: {integrity: sha512-dWHzHa2WqEXI/O1E9OjrocMTKJl2mSrEolh1Iomrv6U+JuNwaHXsXx9bLu5gG7BUWFIN0skIQJQ/L1rIex4X6w==}
@@ -2270,6 +2276,8 @@ snapshots:
     dependencies:
       tslib: 2.8.1
     optional: true
+
+  '@types/audioworklet@0.0.88': {}
 
   '@types/estree@1.0.8': {}
 

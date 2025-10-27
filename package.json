@@ -18,6 +18,7 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "@types/audioworklet": "0.0.88",
     "vue": "^3.5.22"
   },
   "devDependencies": {

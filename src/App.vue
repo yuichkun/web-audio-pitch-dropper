@@ -114,11 +114,13 @@ watch(speed, (newSpeed) => {
 </script>
 <template>
   <div class="flex flex-col gap-4 p-8 max-w-md mx-auto">
+    <h1 class="text-center font-bold text-2xl mb-4">Record Simulation</h1>
     <div class="h-48 flex items-center justify-center">
       <AudioDropZone v-if="!isPlaying" v-model="uploadedFile" />
       <SpinningRecord v-else :speed="speed" />
     </div>
-    <Button @click="togglePlayback">{{ isPlaying ? 'Stop' : 'Start' }}</Button>
+    <Button @click="togglePlayback" :variant="isPlaying ? 'outline' : 'default'">{{ isPlaying ? 'Stop' : 'Start'
+      }}</Button>
     <template v-if="isPlaying">
       <SpeedSlider v-model="speed" />
       <div class="text-center text-sm text-muted-foreground">

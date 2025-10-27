@@ -21,13 +21,18 @@ async function onStart() {
   await ctx.audioWorklet.addModule(processorUrl)
   const pitchDropperNode = new AudioWorkletNode(ctx, 'pitch-dropper-processor');
 
-  const source = ctx.createBufferSource();
-  source.buffer = await loadAudio(ctx, musicSrc);
+  const buffer = await loadAudio(ctx, musicSrc);
+  if (!buffer) throw new Error("buffer could not be loaded");
 
-  source.connect(pitchDropperNode);
+
+  const leftChannelData = buffer.getChannelData(0)
+  const rightChannelData = buffer.getChannelData(1)
+
+  pitchDropperNode.port.postMessage({
+    leftBuffer: leftChannelData.buffer,
+    rightBuffer: rightChannelData.buffer,
+  })
   pitchDropperNode.connect(ctx.destination);
-  source.start();
-
 }
 </script>
 <template>

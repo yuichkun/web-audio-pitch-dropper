@@ -2,6 +2,7 @@
 import processorUrl from './PitchDropperProcessor?worker&url';
 import sampleMusicSrc from './music.wav?url';
 import SpeedSlider from './SpeedSlider.vue';
+import { Button } from '@/components/ui/button';
 import { ref, watch } from 'vue';
 
 async function loadAudio(ctx: AudioContext, path: string) {
@@ -20,25 +21,41 @@ async function loadAudio(ctx: AudioContext, path: string) {
 
 let pitchDropperNode: AudioWorkletNode | null = null;
 let ctx: AudioContext | null = null;
+const isPlaying = ref(false);
 
-async function onStart() {
-  ctx = new AudioContext();
-  await ctx.audioWorklet.addModule(processorUrl);
-  pitchDropperNode = new AudioWorkletNode(ctx, 'pitch-dropper-processor', {
-    parameterData: { speed: 1 },
-  });
+async function togglePlayback() {
+  if (isPlaying.value) {
+    // Stop playback
+    if (pitchDropperNode) {
+      pitchDropperNode.disconnect();
+    }
+    if (ctx) {
+      await ctx.close();
+      ctx = null;
+    }
+    pitchDropperNode = null;
+    isPlaying.value = false;
+  } else {
+    // Start playback
+    ctx = new AudioContext();
+    await ctx.audioWorklet.addModule(processorUrl);
+    pitchDropperNode = new AudioWorkletNode(ctx, 'pitch-dropper-processor', {
+      parameterData: { speed: speed.value },
+    });
 
-  const buffer = await loadAudio(ctx, sampleMusicSrc);
-  if (!buffer) throw new Error("buffer could not be loaded");
+    const buffer = await loadAudio(ctx, sampleMusicSrc);
+    if (!buffer) throw new Error("buffer could not be loaded");
 
-  const left = buffer.getChannelData(0);
-  const right = buffer.getChannelData(1);
+    const left = buffer.getChannelData(0);
+    const right = buffer.getChannelData(1);
 
-  pitchDropperNode.port.postMessage({
-    leftBuffer: left.buffer,
-    rightBuffer: right.buffer,
-  });
-  pitchDropperNode.connect(ctx.destination);
+    pitchDropperNode.port.postMessage({
+      leftBuffer: left.buffer,
+      rightBuffer: right.buffer,
+    });
+    pitchDropperNode.connect(ctx.destination);
+    isPlaying.value = true;
+  }
 }
 
 const speed = ref(1);
@@ -71,10 +88,10 @@ watch(speed, (newSpeed) => {
 
 </script>
 <template>
-  <button @click="onStart">start</button>
+  <Button @click="togglePlayback">{{ isPlaying ? 'Stop' : 'Start' }}</Button>
   <SpeedSlider v-model="speed" />
   <div>speed: {{ speed }}</div>
-  <button @click="dropPitch">drop pitch</button>
+  <Button @click="dropPitch">drop pitch</Button>
 </template>
 
 <style scoped></style>

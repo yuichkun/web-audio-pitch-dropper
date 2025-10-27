@@ -6,6 +6,8 @@
 
 A web application that simulates a vinyl record player with variable speed control. Drop the pitch and watch the record spin slower, just like a real turntable losing power.
 
+[🎧Live Demo](https://web-audio-pitch-dropper.vercel.app/)
+
 ## Features
 
 - **Audio File Upload**: Drag-and-drop or browse to load your own audio files

@@ -1,19 +1,29 @@
 class PitchDropperProcessor extends AudioWorkletProcessor {
   process(
-    _inputs: Float32Array[][],
+    inputs: Float32Array[][],
     outputs: Float32Array[][],
     _parameters: Record<string, Float32Array>,
   ) {
+    const input = inputs[0]
     const output = outputs[0]
-    if (!output) {
+    if (!output || !input) {
       return true
     }
-    output.forEach((channel) => {
-      for (let i = 0; i < channel.length; i++) {
-        channel[i] = Math.random() * 2 - 1
-        channel[i] *= 0.01 // Reduce volume
-      }
+    const leftOutput = output[0]
+    const rightOutput = output[0]
+    const leftInput = input[0]
+    const rightInput = input[1] || input[0]
+    if (!leftOutput || !rightInput || !leftInput || !rightOutput) {
+      return true
+    }
+
+    leftInput.forEach((sample, index) => {
+      leftOutput[index] = sample
     })
+    rightInput.forEach((sample, index) => {
+      rightOutput[index] = sample
+    })
+
     return true
   }
 }

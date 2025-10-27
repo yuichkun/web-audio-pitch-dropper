@@ -78,12 +78,24 @@ function dropPitch() {
   const start = performance.now();
   const duration = 3000;
   const startSpeed = speed.value;
-  const endSpeed = 0;
 
   const tick = (now: number) => {
-    const t = Math.min((now - start) / duration, 1);
-    speed.value = startSpeed + (endSpeed - startSpeed) * t;
-    if (t < 1) rafId = requestAnimationFrame(tick);
+    const elapsed = now - start;
+    const t = Math.min(elapsed / duration, 1);
+
+    // Use cubic ease-out for natural deceleration
+    // This simulates mechanical/physical slowdown like a record player losing power
+    if (t >= 1) {
+      // Ensure we reach exactly 0 at the end
+      speed.value = 0;
+    } else {
+      // Cubic ease-out: starts fast, slows down naturally
+      speed.value = startSpeed * Math.pow(1 - t, 3);
+    }
+
+    if (t < 1) {
+      rafId = requestAnimationFrame(tick);
+    }
   };
 
   if (rafId) cancelAnimationFrame(rafId);

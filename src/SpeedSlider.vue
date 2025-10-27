@@ -5,7 +5,7 @@ import { computed } from 'vue'
 const model = defineModel<number>()
 
 const sliderValue = computed({
-  get: () => model.value ? [model.value] : [1],
+  get: () => model.value !== undefined ? [model.value] : [1],
   set: (value: number[]) => {
     model.value = value[0]
   }

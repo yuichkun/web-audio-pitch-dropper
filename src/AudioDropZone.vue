@@ -19,7 +19,7 @@ function handleDrop(e: DragEvent) {
   isDragging.value = false
 
   const files = e.dataTransfer?.files
-  if (files && files.length > 0 && files[0].type.startsWith('audio/')) {
+  if (files && files.length > 0 && files[0]!.type.startsWith('audio/')) {
     uploadedFile.value = files[0]
   }
 }
@@ -34,23 +34,14 @@ function handleFileSelect(e: Event) {
 </script>
 
 <template>
-  <div
-    @dragover="handleDragOver"
-    @dragleave="handleDragLeave"
-    @drop="handleDrop"
-    :class="[
-      'relative flex flex-col items-center justify-center w-full h-full px-4 py-6 border-2 border-dashed rounded-lg cursor-pointer transition-colors',
-      isDragging
-        ? 'border-primary bg-primary/5'
-        : 'border-muted-foreground/25 hover:bg-muted/50'
-    ]"
-  >
-    <input
-      type="file"
-      accept="audio/*"
-      @change="handleFileSelect"
-      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-    />
+  <div @dragover="handleDragOver" @dragleave="handleDragLeave" @drop="handleDrop" :class="[
+    'relative flex flex-col items-center justify-center w-full h-full px-4 py-6 border-2 border-dashed rounded-lg cursor-pointer transition-colors',
+    isDragging
+      ? 'border-primary bg-primary/5'
+      : 'border-muted-foreground/25 hover:bg-muted/50'
+  ]">
+    <input type="file" accept="audio/*" @change="handleFileSelect"
+      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
 
     <Upload :class="['w-8 h-8 mb-2', isDragging ? 'text-primary' : 'text-muted-foreground']" />
 

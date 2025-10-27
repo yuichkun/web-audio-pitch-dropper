@@ -1,16 +1,32 @@
 class PitchDropperProcessor extends AudioWorkletProcessor {
+  static get parameterDescriptors() {
+    return [
+      {
+        name: 'speed',
+        defaultValue: 1,
+        minValue: -2,
+        maxValue: 2,
+        automationRate: 'a-rate',
+      },
+    ]
+  }
+
   leftBuffer: Float32Array | undefined
   rightBuffer: Float32Array | undefined
   cursor: number = 0
-  speed: number = 0.8
   constructor() {
     super()
     this.port.onmessage = (e) => {
-      const { leftBuffer, rightBuffer } = e.data
-      this.leftBuffer = new Float32Array(leftBuffer)
-      this.rightBuffer = new Float32Array(rightBuffer)
+      const { leftBuffer, rightBuffer, speed } = e.data
+      if (leftBuffer) {
+        this.leftBuffer = new Float32Array(leftBuffer)
+      }
+      if (rightBuffer) {
+        this.rightBuffer = new Float32Array(rightBuffer)
+      }
     }
   }
+
   process(
     _inputs: Float32Array[][],
     outputs: Float32Array[][],
@@ -22,9 +38,18 @@ class PitchDropperProcessor extends AudioWorkletProcessor {
     }
     const leftOutput = output[0]
     const rightOutput = output[0]
-    if (!leftOutput || !rightOutput || !this.leftBuffer || !this.rightBuffer) {
+    const speeds = _parameters?.speed
+    if (
+      leftOutput == undefined ||
+      rightOutput == undefined ||
+      this.leftBuffer == undefined ||
+      this.rightBuffer == undefined ||
+      speeds == undefined
+    ) {
       return true
     }
+
+    const isConstant = speeds.length === 1
 
     for (let i = 0; i < leftOutput.length; i++) {
       const quantizedCursorIndex = Math.ceil(this.cursor)
@@ -41,24 +66,28 @@ class PitchDropperProcessor extends AudioWorkletProcessor {
         )
       leftOutput[i] = leftSample
       rightOutput[i] = rightSample
-      this.cursor += this.speed
-      this.checkCursorBoundary()
+
+      const speed = isConstant ? speeds[0] : speeds[i]
+      if (speed == undefined) throw new Error(`speed is an unexpected value ${speed}`)
+      this.cursor += speed
+
+      this.checkCursorBoundary(speed)
     }
 
     return true
   }
 
-  checkCursorBoundary() {
+  checkCursorBoundary(speed: number) {
     const lastSampleIndex = this.leftBuffer!.length - 1
     if (this.cursor >= lastSampleIndex) {
-      if (this.speed >= 0) {
+      if (speed >= 0) {
         this.cursor = 0
       } else {
         this.cursor = lastSampleIndex
       }
     }
     if (this.cursor <= 0) {
-      if (this.speed >= 0) {
+      if (speed >= 0) {
         this.cursor = 0
       } else {
         this.cursor = lastSampleIndex

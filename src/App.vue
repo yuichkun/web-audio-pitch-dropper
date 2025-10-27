@@ -1,11 +1,16 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import processorUrl from './PitchDropperProcessor?worker&url';
 
+async function onStart() {
+  const ctx = new AudioContext();
+  await ctx.audioWorklet.addModule(processorUrl)
+  const pitchDropperNode = new AudioWorkletNode(ctx, 'pitch-dropper-processor');
+  pitchDropperNode.connect(ctx.destination);
+
+}
+</script>
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <button @click="onStart">start</button>
 </template>
 
 <style scoped></style>

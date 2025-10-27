@@ -3,6 +3,7 @@ import processorUrl from './PitchDropperProcessor?worker&url';
 import sampleMusicSrc from './music.wav?url';
 import SpeedSlider from './SpeedSlider.vue';
 import AudioDropZone from './AudioDropZone.vue';
+import SpinningRecord from './SpinningRecord.vue';
 import { Button } from '@/components/ui/button';
 import { ref, watch } from 'vue';
 
@@ -101,11 +102,18 @@ watch(speed, (newSpeed) => {
 </script>
 <template>
   <div class="flex flex-col gap-4 p-8 max-w-md mx-auto">
-    <AudioDropZone v-model="uploadedFile" />
+    <div class="h-48 flex items-center justify-center">
+      <AudioDropZone v-if="!isPlaying" v-model="uploadedFile" />
+      <SpinningRecord v-else :speed="speed" />
+    </div>
     <Button @click="togglePlayback">{{ isPlaying ? 'Stop' : 'Start' }}</Button>
-    <SpeedSlider v-model="speed" />
-    <div>speed: {{ speed }}</div>
-    <Button @click="dropPitch">drop pitch</Button>
+    <template v-if="isPlaying">
+      <SpeedSlider v-model="speed" />
+      <div class="text-center text-sm text-muted-foreground">
+        Speed: {{ speed.toFixed(2) }}
+      </div>
+      <Button @click="dropPitch" :disabled="!isPlaying">Drop pitch</Button>
+    </template>
   </div>
 </template>
 

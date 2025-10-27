@@ -39,7 +39,7 @@ function handleFileSelect(e: Event) {
     @dragleave="handleDragLeave"
     @drop="handleDrop"
     :class="[
-      'relative flex flex-col items-center justify-center w-full h-32 px-4 py-6 border-2 border-dashed rounded-lg cursor-pointer transition-colors',
+      'relative flex flex-col items-center justify-center w-full h-full px-4 py-6 border-2 border-dashed rounded-lg cursor-pointer transition-colors',
       isDragging
         ? 'border-primary bg-primary/5'
         : 'border-muted-foreground/25 hover:bg-muted/50'

@@ -2,6 +2,7 @@
 import processorUrl from './PitchDropperProcessor?worker&url';
 import sampleMusicSrc from './music.wav?url';
 import SpeedSlider from './SpeedSlider.vue';
+import AudioDropZone from './AudioDropZone.vue';
 import { Button } from '@/components/ui/button';
 import { ref, watch } from 'vue';
 
@@ -22,6 +23,7 @@ async function loadAudio(ctx: AudioContext, path: string) {
 let pitchDropperNode: AudioWorkletNode | null = null;
 let ctx: AudioContext | null = null;
 const isPlaying = ref(false);
+const uploadedFile = ref<File | null>(null);
 
 async function togglePlayback() {
   if (isPlaying.value) {
@@ -43,8 +45,18 @@ async function togglePlayback() {
       parameterData: { speed: speed.value },
     });
 
-    const buffer = await loadAudio(ctx, sampleMusicSrc);
+    // Use uploaded file if available, otherwise use sample music
+    const audioSource = uploadedFile.value
+      ? URL.createObjectURL(uploadedFile.value)
+      : sampleMusicSrc;
+
+    const buffer = await loadAudio(ctx, audioSource);
     if (!buffer) throw new Error("buffer could not be loaded");
+
+    // Clean up object URL if we created one
+    if (uploadedFile.value) {
+      URL.revokeObjectURL(audioSource);
+    }
 
     const left = buffer.getChannelData(0);
     const right = buffer.getChannelData(1);
@@ -88,10 +100,13 @@ watch(speed, (newSpeed) => {
 
 </script>
 <template>
-  <Button @click="togglePlayback">{{ isPlaying ? 'Stop' : 'Start' }}</Button>
-  <SpeedSlider v-model="speed" />
-  <div>speed: {{ speed }}</div>
-  <Button @click="dropPitch">drop pitch</Button>
+  <div class="flex flex-col gap-4 p-8 max-w-md mx-auto">
+    <AudioDropZone v-model="uploadedFile" />
+    <Button @click="togglePlayback">{{ isPlaying ? 'Stop' : 'Start' }}</Button>
+    <SpeedSlider v-model="speed" />
+    <div>speed: {{ speed }}</div>
+    <Button @click="dropPitch">drop pitch</Button>
+  </div>
 </template>
 
 <style scoped></style>
